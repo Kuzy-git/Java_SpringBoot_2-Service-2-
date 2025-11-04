@@ -18,6 +18,10 @@ import ru.kuznetsova.MySecondAppSpringBoot.service.ValidationService;
 import ru.kuznetsova.MySecondAppSpringBoot.util.DateTimeUtil;
 
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 @Slf4j
@@ -39,6 +43,23 @@ public class MyController {
     public ResponseEntity<Response> feedback(@Valid @RequestBody Request request, BindingResult bindingResult) {
 
         log.info("Получен запрос: {}", request);
+
+        try {
+            validationService.isValid(bindingResult);
+
+            // Вычисление задержки
+            try {
+                Instant sentTime = Instant.parse(request.getSystemTime());
+                Instant receivedTime = Instant.now();
+                Duration duration = Duration.between(sentTime, receivedTime);
+                log.info("Задержка от отправки Service 1 до получения Service 2: {} мс", duration.toMillis());
+            } catch (Exception e) {
+                log.warn("Не удалось вычислить разницу во времени: {}", e.getMessage());
+            }
+
+        } catch (Exception e) {
+            log.error("Ошибка валидации запроса: {}", e.getMessage());
+        }
 
         Response response = Response.builder()
                 .uid(request.getUid())
